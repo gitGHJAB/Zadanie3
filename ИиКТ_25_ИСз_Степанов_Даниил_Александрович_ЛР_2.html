@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Смешной сайт</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #111;
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+nav button {
+    margin: 10px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.page {
+    display: none;
+    margin-top: 50px;
+}
+
+.active {
+    display: block;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+}
+
+/* убегающая кнопка */
+#runBtn {
+    position: absolute;
+}
+
+/* загрузка */
+#loader {
+    font-size: 20px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>😂 Смешной сайт</h1>
+
+<nav>
+    <button onclick="openPage('p1')">Страница 1</button>
+    <button onclick="openPage('p2')">Страница 2</button>
+    <button onclick="openPage('p3')">Страница 3</button>
+</nav>
+
+<!-- 1 страница -->
+<div id="p1" class="page active">
+    <h2>Регистрация</h2>
+    <input placeholder="Логин"><br>
+    <input placeholder="Пароль" type="password"><br>
+    <button id="runBtn">Войти</button>
+</div>
+
+<!-- 2 страница -->
+<div id="p2" class="page">
+    <h2>Скачать файл</h2>
+    <button onclick="startDownload()">Скачать</button>
+
+    <div id="loader"></div>
+    <button id="cancelBtn" style="display:none;" onclick="cancelDownload()">Отменить</button>
+</div>
+
+<!-- 3 страница -->
+<div id="p3" class="page">
+    <h2>Камень Ножницы Бумага</h2>
+
+    <button onclick="play('камень')">Камень</button>
+    <button onclick="play('ножницы')">Ножницы</button>
+    <button onclick="play('бумага')">Бумага</button>
+
+    <p id="gameResult" style="margin-top:20px; font-size:20px;"></p>
+</div>
+
+<script>
+// переключение страниц
+function openPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// 1. убегающая кнопка
+let btn = document.getElementById("runBtn");
+
+btn.addEventListener("mouseover", () => {
+    let x = Math.random() * (window.innerWidth - 100);
+    let y = Math.random() * (window.innerHeight - 50);
+
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+});
+
+// 2. бесконечная загрузка
+let loadingInterval;
+
+function startDownload() {
+    let loader = document.getElementById("loader");
+    let cancelBtn = document.getElementById("cancelBtn");
+
+    let progress = 0;
+
+    loader.innerText = "Загрузка: 0%";
+    cancelBtn.style.display = "none";
+
+    loadingInterval = setInterval(() => {
+        progress += Math.floor(Math.random() * 5);
+
+        if (progress > 99) progress = 99;
+
+        loader.innerText = "Загрузка: " + progress + "%";
+    }, 200);
+
+    setTimeout(() => {
+        cancelBtn.style.display = "inline-block";
+    }, 2000);
+}
+
+function cancelDownload() {
+    clearInterval(loadingInterval);
+
+    document.getElementById("loader").innerText = "Ошибка загрузки";
+    document.getElementById("cancelBtn").style.display = "none";
+}
+
+// 3. игра (ты всегда проигрываешь)
+function play(player) {
+    let result = document.getElementById("gameResult");
+    let bot;
+
+    if (player === "камень") {
+        bot = "бумага";
+    } else if (player === "ножницы") {
+        bot = "камень";
+    } else if (player === "бумага") {
+        bot = "ножницы";
+    }
+
+    result.innerText = "Ты выбрал: " + player + 
+                       "\nА у меня: " + bot + 
+                       "\nТы проиграл 😈";
+}
+</script>
+
+</body>
+</html>
